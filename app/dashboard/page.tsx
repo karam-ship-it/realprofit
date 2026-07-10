@@ -25,6 +25,7 @@ export default function DashboardPage() {
   const [insightLoading, setInsightLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [subscribed, setSubscribed] = useState<boolean | null>(null);
 
   useEffect(() => {
     fetch("/api/entries")
@@ -41,6 +42,11 @@ export default function DashboardPage() {
         if (!data.error) setInsight(data);
       })
       .finally(() => setInsightLoading(false));
+
+    fetch("/api/subscription")
+      .then((res) => res.json())
+      .then((data) => setSubscribed(Boolean(data.subscribed)))
+      .catch(() => setSubscribed(false));
   }, []);
 
   async function handleDelete(id: string) {
@@ -92,12 +98,18 @@ export default function DashboardPage() {
             Real Profit
           </Link>
           <div className="flex items-center gap-4">
-            <Link
-              href="/upgrade"
-              className="font-mono text-xs uppercase tracking-widest text-paper/50 hover:text-paper"
-            >
-              Upgrade
-            </Link>
+            {subscribed ? (
+              <span className="rounded-full bg-profit/20 px-3 py-1 font-mono text-xs uppercase tracking-widest text-profit">
+                ✓ Pro
+              </span>
+            ) : subscribed === false ? (
+              <Link
+                href="/upgrade"
+                className="font-mono text-xs uppercase tracking-widest text-paper/50 hover:text-paper"
+              >
+                Upgrade
+              </Link>
+            ) : null}
             <Link
               href="/log"
               className="rounded-full bg-accent px-4 py-2 font-body text-sm font-medium text-ink hover:bg-accent-dark"
